@@ -13,6 +13,8 @@
 
 A self-hosted web app for **Bitwarden** and **Vaultwarden** designed for both your **phone** and **desktop browser**.
 
+[Read the full story and walkthrough on dustindavis.me →](https://dustindavis.me/blog/bitwarden-maid-cleaning-up-20-years-of-passwords/)
+
 </div>
 
 ---
