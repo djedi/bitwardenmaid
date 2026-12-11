@@ -93,6 +93,29 @@
     }
   }
 
+  let faviconLoaded = $state(false);
+  let faviconFailed = $state(false);
+
+  $effect(() => {
+    // Reset favicon state whenever the active card changes
+    currentItem?.id;
+    faviconLoaded = false;
+    faviconFailed = false;
+  });
+
+  // Preload favicons for the next few cards so they appear instantly on swipe
+  const preloadedDomains = new Set<string>();
+  $effect(() => {
+    for (const item of items.slice(1, 5)) {
+      const dom = item.primaryDomain;
+      if (dom && !preloadedDomains.has(dom)) {
+        preloadedDomains.add(dom);
+        const img = new Image();
+        img.src = `https://icons.duckduckgo.com/ip3/${dom}.ico`;
+      }
+    }
+  });
+
   $effect(() => {
     // Re-fetch when sort changes
     sort;
@@ -368,16 +391,18 @@
 
           <div class="card-top">
             <div class="site-avatar">
-              {#if currentItem.primaryDomain}
-                <img
-                  src="https://icons.duckduckgo.com/ip3/{currentItem.primaryDomain}.ico"
-                  alt=""
-                  onerror={(e) => {
-                    (e.currentTarget as HTMLImageElement).style.display = 'none';
-                  }}
-                />
-              {/if}
               <span>{initials(currentItem.name)}</span>
+              {#key currentItem.id}
+                {#if currentItem.primaryDomain && !faviconFailed}
+                  <img
+                    src="https://icons.duckduckgo.com/ip3/{currentItem.primaryDomain}.ico"
+                    alt=""
+                    class:loaded={faviconLoaded}
+                    onload={() => (faviconLoaded = true)}
+                    onerror={() => (faviconFailed = true)}
+                  />
+                {/if}
+              {/key}
             </div>
             <div class="site-meta">
               <div class="title-row">
@@ -773,6 +798,12 @@
     object-fit: contain;
     background: var(--surface);
     border-radius: 8px;
+    opacity: 0;
+    transition: opacity 0.14s ease;
+  }
+
+  .site-avatar img.loaded {
+    opacity: 1;
   }
 
   .site-meta {
